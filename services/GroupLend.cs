@@ -37,7 +37,7 @@ public class GroupLend
         {
             throw new LendException("Lend not found for specified user");
         }
-        lend.ReturnOfThis();
+
         _lends[user].Remove(lend);
     }
 }

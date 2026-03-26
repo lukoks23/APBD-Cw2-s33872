@@ -7,12 +7,13 @@ namespace APBD_Cw2_s33872.services;
 public class Lend
 {
     private List<Device> _devices;
+    private User _user;
     private int _id;
     private DateTime _startDate;
     private DateTime _endDate;
     private DateTime? _returnDate;
     private double _finePerDay;
-    private int ?daysAfter;
+    private int ?_daysAfter;
     
     private static int _idCounter = 1;
     private static List<Lend> _lends = new List<Lend>();
@@ -25,7 +26,7 @@ public class Lend
             var pom = new List<Lend>();
             foreach (var lend in _lends)
             {
-                if (DateTime.Now > lend._endDate)
+                if ((DateTime.Now > lend._endDate && lend._returnDate == null) || (lend._returnDate != null && lend._returnDate > lend._endDate))
                 {
                     pom.Add(lend);
                 }
@@ -65,16 +66,22 @@ public class Lend
         this._startDate = startDate;
         this._endDate = endDate;
         this._finePerDay = finePerDay;
+        this._daysAfter = null;
+        this._returnDate = null;
+        this._user = user;
         GroupLend.AddLend(user,this);
         _lends.Add(this);
     }
     
     public int Id { get => _id; }
+    public List<Device> Devices { get => _devices; }
     public DateTime StartDate { get => _startDate; }
     public DateTime EndDate { get => _endDate; set => _endDate = value; }
     public DateTime ?ReturnDate { get => _returnDate; set => _returnDate = value; }
     public double FinePerDay { get => _finePerDay; set => _finePerDay = value; }
-    public double ?GetFine { get => daysAfter * _finePerDay; }
+    public double ?GetFine { get => _daysAfter == null? 0.0 :(_daysAfter * _finePerDay); }
+    public int? DaysAfter { get => _daysAfter; }
+    public User User { get => _user; }
 
     public void ReturnOfThis()
     {
@@ -83,15 +90,17 @@ public class Lend
             device.IsAvailable = true;
         }
 
-        if (DateTime.Now < this._endDate)
+        if (DateTime.Now > this._endDate)
         {
-            daysAfter = this._endDate.DayOfYear - DateTime.Now.DayOfYear;
+            _daysAfter = (DateTime.Now.Year - this._endDate.Year) * 365;
+            _daysAfter += DateTime.Now.DayOfYear - this._endDate.DayOfYear;
         }
         _returnDate = DateTime.Now;
+        GroupLend.ReturnOfAsset(_user,this);
     }
 
     public override string ToString()
     {
-        return $"{this._id} - {this.StartDate} - {this.EndDate} - {this.FinePerDay} - {this._devices}";
+        return $"id: {this._id} - sd: {this.StartDate} - ed: {this.EndDate} - fpd: {this.FinePerDay}";
     }
 }

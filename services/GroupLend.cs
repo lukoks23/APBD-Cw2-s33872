@@ -21,7 +21,7 @@ public class GroupLend
         }
         else
         {
-            lend.ReturnOFThis();
+            lend.ReturnOfThis();
             throw new LendException("Reached maximum limit of borrows");
         }
     }
@@ -37,7 +37,7 @@ public class GroupLend
         {
             throw new LendException("Lend not found for specified user");
         }
-        lend.ReturnOFThis();
+        lend.ReturnOfThis();
         _lends[user].Remove(lend);
     }
 }

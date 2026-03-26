@@ -76,7 +76,7 @@ public class Lend
     public double FinePerDay { get => _finePerDay; set => _finePerDay = value; }
     public double ?GetFine { get => daysAfter * _finePerDay; }
 
-    public void ReturnOFThis()
+    public void ReturnOfThis()
     {
         foreach (var device in this._devices)
         {
